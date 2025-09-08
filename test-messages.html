@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test des Messages - Portail Captif</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <div class="ie-fixMinHeight">
+      <div class="main">
+        <div class="wrap">
+          <h1>Test des Messages d'Information</h1>
+
+          <!-- Message normal -->
+          <p class="info">
+            Veuillez vous connecter pour utiliser le service hotspot Internet
+          </p>
+
+          <!-- Message avec essai gratuit -->
+          <p class="info">
+            Veuillez vous connecter pour utiliser le service hotspot Internet<br />
+            Essai gratuit disponible, <a href="#">cliquez ici</a>.
+          </p>
+
+          <!-- Message d'erreur -->
+          <p class="info alert">Nom d'utilisateur ou mot de passe invalide</p>
+
+          <!-- Formulaire de test -->
+          <form>
+            <label>
+              <img class="ico" src="img/user.svg" alt="Utilisateur" />
+              <input
+                name="username"
+                type="text"
+                placeholder="Nom d'utilisateur"
+              />
+            </label>
+
+            <label>
+              <img class="ico" src="img/password.svg" alt="Mot de passe" />
+              <input
+                name="password"
+                type="password"
+                placeholder="Mot de passe"
+              />
+            </label>
+
+            <input type="submit" value="Se connecter" />
+          </form>
+
+          <p class="info bt">Propulsé par MikroTik RouterOS</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
