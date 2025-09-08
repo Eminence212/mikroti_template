@@ -1,0 +1,126 @@
+<html>
+<head>
+$(if refresh-timeout)
+<meta http-equiv="refresh" content="$(refresh-timeout-secs)">
+$(endif)
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />   
+<meta http-equiv="pragma" content="no-cache">
+<meta http-equiv="expires" content="-1">
+<title>$(if lang == 'en')Internet hotspot - Status$(else)Portail captif Internet - Statut$(endif)</title>
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // Système de traduction simple pour MikroTik
+  var translations = {
+    fr: {
+      welcome: "Bonjour, $(username) !",
+      welcomeTrial: "Bonjour, utilisateur d'essai !",
+      ipAddress: "Adresse IP",
+      bytesUpDown: "Octets montant / descendant",
+      connected: "Connecté",
+      timeLeft: "Temps restant",
+      status: "Statut",
+      advertisementRequired: "Publicité requise",
+      statusRefresh: "Actualisation du statut",
+      logout: "Se déconnecter"
+    },
+    en: {
+      welcome: "Hi, $(username)!",
+      welcomeTrial: "Hi, trial user!",
+      ipAddress: "IP address",
+      bytesUpDown: "Bytes up / down",
+      connected: "Connected",
+      timeLeft: "Time left",
+      status: "Status",
+      advertisementRequired: "Advertisement required",
+      statusRefresh: "Status refresh",
+      logout: "Log out"
+    }
+  };
+
+  function getCookie(name) {
+    var value = "; " + document.cookie;
+    var parts = value.split("; " + name + "=");
+    if (parts.length == 2) return parts.pop().split(";").shift();
+    return null;
+  }
+
+  function translatePage() {
+    var lang = getCookie('lang') || 'fr';
+    var t = translations[lang] || translations['fr'];
+    
+    // Traduire les éléments
+    var elements = document.querySelectorAll('[data-translate]');
+    elements.forEach(function(el) {
+      var key = el.getAttribute('data-translate');
+      if (t[key]) {
+        if (el.tagName === 'INPUT' && el.type === 'submit') {
+          el.value = t[key];
+        } else {
+          el.innerHTML = t[key];
+        }
+      }
+    });
+  }
+
+  // Initialiser la traduction au chargement
+  document.addEventListener('DOMContentLoaded', translatePage);
+
+$(if advert-pending == 'yes')
+    var popup = '';
+    function focusAdvert() {
+	if (window.focus) popup.focus();
+    }
+    function openAdvert() {
+	popup = open('$(link-advert)', 'hotspot_advert', '');
+	setTimeout("focusAdvert()", 1000);
+    }
+$(endif)
+    function openLogout() {
+	if (window.name != 'hotspot_status') return true;
+        open('$(link-logout)', 'hotspot_logout', 'toolbar=0,location=0,directories=0,status=0,menubars=0,resizable=1,width=280,height=250');
+	window.close();
+	return false;
+    }
+</script>
+    
+</head>
+<body $(if advert-pending == 'yes') onLoad="openAdvert()" $(endif)>
+    <div class="ie-fixMinHeight">
+        <div class="main">
+            <div class="wrap">
+                $(if login-by == 'trial')
+                    <h1 data-translate="welcomeTrial"></h1>
+                $(elif login-by != 'mac')
+                    <h1 data-translate="welcome"></h1>
+                $(endif)                
+
+                <form action="$(link-logout)" name="logout" onSubmit="return openLogout()">
+                    <table>
+                        <tr><td data-translate="ipAddress"></td><td>$(ip)</td></tr>
+                        <tr><td data-translate="bytesUpDown"></td><td>$(bytes-in-nice) / $(bytes-out-nice)</td></tr>
+                    $(if session-time-left)
+                        <tr><td data-translate="connected"></td><td>$(uptime) / $(session-time-left)</td></tr>
+                    $(else)
+                        <tr><td data-translate="connected"></td><td>$(uptime)</td></tr>
+                    $(endif)
+                    $(if blocked == 'yes')
+                        <tr><td data-translate="status"></td><td>
+                    <a href="$(link-advert)" target="hotspot_advert" data-translate="advertisementRequired"></a></td>
+                        </tr>
+                    $(elif refresh-timeout)
+                        <tr><td data-translate="statusRefresh"></td><td>$(refresh-timeout)</td></tr>
+                    $(endif)
+                        </table>
+                    $(if login-by-mac != 'yes')
+                    <!-- user manager link. if user manager resides on other router, replace $(hostname) by its address
+                    <button onclick="document.location='http://$(hostname)/user?subs='; return false;">status</button>
+                    <!-- end of user manager link -->
+                    <input type="submit" data-translate="logout" value="">
+                    $(endif)
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

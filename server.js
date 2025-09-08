@@ -9,6 +9,75 @@ const fs = require("fs");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Chargement des traductions
+const translations = {
+  fr: JSON.parse(
+    fs.readFileSync(path.join(__dirname, "locales", "fr.json"), "utf8")
+  ),
+  en: JSON.parse(
+    fs.readFileSync(path.join(__dirname, "locales", "en.json"), "utf8")
+  ),
+};
+
+// Langues supportées
+const supportedLanguages = ["fr", "en"];
+const defaultLanguage = "fr";
+
+// Fonction pour obtenir la langue à partir de la requête
+function getLanguage(req) {
+  // 1. Vérifier le paramètre de langue dans l'URL
+  if (req.query.lang && supportedLanguages.includes(req.query.lang)) {
+    return req.query.lang;
+  }
+
+  // 2. Vérifier le cookie de langue
+  if (
+    req.cookies &&
+    req.cookies.lang &&
+    supportedLanguages.includes(req.cookies.lang)
+  ) {
+    return req.cookies.lang;
+  }
+
+  // 3. Vérifier l'en-tête Accept-Language
+  if (req.headers["accept-language"]) {
+    const languages = req.headers["accept-language"]
+      .split(",")
+      .map((lang) => lang.split(";")[0].trim().split("-")[0])
+      .filter((lang) => supportedLanguages.includes(lang));
+
+    if (languages.length > 0) {
+      return languages[0];
+    }
+  }
+
+  // 4. Retourner la langue par défaut
+  return defaultLanguage;
+}
+
+// Fonction pour traduire une clé
+function translate(key, lang = defaultLanguage, vars = {}) {
+  const langData = translations[lang] || translations[defaultLanguage];
+  const keys = key.split(".");
+  let value = langData;
+
+  for (const k of keys) {
+    value = value[k];
+    if (value === undefined) {
+      return key; // Retourner la clé si la traduction n'existe pas
+    }
+  }
+
+  // Remplacer les variables dans la traduction
+  if (typeof value === "string") {
+    return value.replace(/\$\(([^)]+)\)/g, (match, varName) => {
+      return vars[varName] || match;
+    });
+  }
+
+  return value;
+}
+
 // Middleware de sécurité et performance
 app.use(
   helmet({
@@ -21,6 +90,20 @@ app.use(compression());
 app.use(morgan("combined"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Middleware pour parser les cookies
+app.use((req, res, next) => {
+  req.cookies = {};
+  if (req.headers.cookie) {
+    req.headers.cookie.split(";").forEach((cookie) => {
+      const parts = cookie.trim().split("=");
+      if (parts.length === 2) {
+        req.cookies[parts[0]] = decodeURIComponent(parts[1]);
+      }
+    });
+  }
+  next();
+});
 
 // Servir les fichiers statiques
 app.use(express.static(path.join(__dirname)));
@@ -60,7 +143,7 @@ const mikrotikVars = {
 };
 
 // Fonction pour remplacer les variables MikroTik dans les templates
-function replaceMikrotikVars(content, customVars = {}) {
+function replaceMikrotikVars(content, customVars = {}, lang = defaultLanguage) {
   const vars = { ...mikrotikVars, ...customVars };
   let result = content;
 
@@ -150,6 +233,11 @@ function replaceMikrotikVars(content, customVars = {}) {
     return value !== undefined ? value : match;
   });
 
+  // Remplacer les clés de traduction {{key}}
+  result = result.replace(/\{\{([^}]+)\}\}/g, (match, key) => {
+    return translate(key, lang, vars);
+  });
+
   return result;
 }
 
@@ -170,14 +258,30 @@ app.get("/", (req, res) => {
   res.redirect("/login");
 });
 
+// Route pour changer de langue
+app.get("/lang/:language", (req, res) => {
+  const { language } = req.params;
+  const referer = req.headers.referer || "/login";
+
+  if (supportedLanguages.includes(language)) {
+    res.cookie("lang", language, { maxAge: 365 * 24 * 60 * 60 * 1000 }); // 1 an
+    res.redirect(`${referer}?lang=${language}`);
+  } else {
+    res.redirect(referer);
+  }
+});
+
 // Route de connexion
 app.get("/login", (req, res) => {
   const loginPath = path.join(__dirname, "login.html");
+  const lang = getLanguage(req);
+
+  // Définir le cookie de langue
+  res.cookie("lang", lang, { maxAge: 365 * 24 * 60 * 60 * 1000 }); // 1 an
+
   fs.readFile(loginPath, "utf8", (err, data) => {
     if (err) {
-      return res
-        .status(500)
-        .send("Erreur lors du chargement de la page de connexion");
+      return res.status(500).send(translate("error.loginPageLoad", lang));
     }
 
     const customVars = {
@@ -186,7 +290,7 @@ app.get("/login", (req, res) => {
       "logged-in": "no",
     };
 
-    const processedContent = replaceMikrotikVars(data, customVars);
+    const processedContent = replaceMikrotikVars(data, customVars, lang);
     res.send(processedContent);
   });
 });
@@ -194,16 +298,21 @@ app.get("/login", (req, res) => {
 // Route de traitement de la connexion
 app.post("/login", (req, res) => {
   const { username, password } = req.body;
+  const lang = getLanguage(req);
 
   // Simulation d'authentification
   if (username === "admin" && password === "admin") {
-    res.redirect("/status?logged=true");
+    res.redirect(`/status?logged=true&lang=${lang}`);
   } else if (username === "demo" && password === "demo") {
-    res.redirect("/status?logged=true&trial=true");
+    res.redirect(`/status?logged=true&trial=true&lang=${lang}`);
   } else {
+    const errorMsg = encodeURIComponent(
+      translate("login.invalidCredentials", lang)
+    );
     res.redirect(
-      "/login?error=Invalid%20username%20or%20password&username=" +
-        encodeURIComponent(username)
+      `/login?error=${errorMsg}&username=${encodeURIComponent(
+        username
+      )}&lang=${lang}`
     );
   }
 });
@@ -211,11 +320,11 @@ app.post("/login", (req, res) => {
 // Route de statut
 app.get("/status", (req, res) => {
   const statusPath = path.join(__dirname, "status.html");
+  const lang = getLanguage(req);
+
   fs.readFile(statusPath, "utf8", (err, data) => {
     if (err) {
-      return res
-        .status(500)
-        .send("Erreur lors du chargement de la page de statut");
+      return res.status(500).send(translate("error.statusPageLoad", lang));
     }
 
     const customVars = {
@@ -225,7 +334,7 @@ app.get("/status", (req, res) => {
       "login-by": req.query.trial === "true" ? "trial" : "password",
     };
 
-    const processedContent = replaceMikrotikVars(data, customVars);
+    const processedContent = replaceMikrotikVars(data, customVars, lang);
     res.send(processedContent);
   });
 });
@@ -233,14 +342,14 @@ app.get("/status", (req, res) => {
 // Route de déconnexion
 app.get("/logout", (req, res) => {
   const logoutPath = path.join(__dirname, "logout.html");
+  const lang = getLanguage(req);
+
   fs.readFile(logoutPath, "utf8", (err, data) => {
     if (err) {
-      return res
-        .status(500)
-        .send("Erreur lors du chargement de la page de déconnexion");
+      return res.status(500).send(translate("error.logoutPageLoad", lang));
     }
 
-    const processedContent = replaceMikrotikVars(data);
+    const processedContent = replaceMikrotikVars(data, {}, lang);
     res.send(processedContent);
   });
 });
@@ -248,18 +357,18 @@ app.get("/logout", (req, res) => {
 // Route d'erreur
 app.get("/error", (req, res) => {
   const errorPath = path.join(__dirname, "error.html");
+  const lang = getLanguage(req);
+
   fs.readFile(errorPath, "utf8", (err, data) => {
     if (err) {
-      return res
-        .status(500)
-        .send("Erreur lors du chargement de la page d'erreur");
+      return res.status(500).send(translate("error.errorPageLoad", lang));
     }
 
     const customVars = {
-      error: req.query.error || "Unknown error",
+      error: req.query.error || translate("error.unknownError", lang),
     };
 
-    const processedContent = replaceMikrotikVars(data, customVars);
+    const processedContent = replaceMikrotikVars(data, customVars, lang);
     res.send(processedContent);
   });
 });

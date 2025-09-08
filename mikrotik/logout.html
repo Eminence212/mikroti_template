@@ -1,0 +1,119 @@
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+    <title>
+      $(if lang == 'en')Internet hotspot - Log out$(else)Portail captif Internet
+      - Déconnexion$(endif)
+    </title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script>
+      // Système de traduction simple pour MikroTik
+      var translations = {
+        fr: {
+          loggedOut: "Vous venez de vous déconnecter !",
+          username: "Nom d'utilisateur",
+          ipAddress: "Adresse IP",
+          macAddress: "Adresse MAC",
+          sessionTime: "Temps de session",
+          timeLeft: "Temps restant",
+          bytesUpDown: "Octets montant / descendant",
+          loginAgain: "Se connecter",
+        },
+        en: {
+          loggedOut: "You have just logged out!",
+          username: "Username",
+          ipAddress: "IP address",
+          macAddress: "MAC address",
+          sessionTime: "Session time",
+          timeLeft: "Time left",
+          bytesUpDown: "Bytes up / down",
+          loginAgain: "Log in",
+        },
+      };
+
+      function getCookie(name) {
+        var value = "; " + document.cookie;
+        var parts = value.split("; " + name + "=");
+        if (parts.length == 2) return parts.pop().split(";").shift();
+        return null;
+      }
+
+      function translatePage() {
+        var lang = getCookie("lang") || "fr";
+        var t = translations[lang] || translations["fr"];
+
+        // Traduire les éléments
+        var elements = document.querySelectorAll("[data-translate]");
+        elements.forEach(function (el) {
+          var key = el.getAttribute("data-translate");
+          if (t[key]) {
+            if (el.tagName === "INPUT" && el.type === "submit") {
+              el.value = t[key];
+            } else {
+              el.innerHTML = t[key];
+            }
+          }
+        });
+      }
+
+      // Initialiser la traduction au chargement
+      document.addEventListener("DOMContentLoaded", translatePage);
+
+      function openLogin() {
+        if (window.name != "hotspot_logout") return true;
+        open("$(link-login)", "_blank", "");
+        window.close();
+        return false;
+      }
+    </script>
+  </head>
+
+  <body>
+    <div class="ie-fixMinHeight">
+      <div class="main">
+        <div class="wrap">
+          <h1 data-translate="loggedOut"></h1>
+          <table>
+            <tr>
+              <td data-translate="username"></td>
+              <td>$(username)</td>
+            </tr>
+            <tr>
+              <td data-translate="ipAddress"></td>
+              <td>$(ip)</td>
+            </tr>
+            <tr>
+              <td data-translate="macAddress"></td>
+              <td>$(mac)</td>
+            </tr>
+            <tr>
+              <td data-translate="sessionTime"></td>
+              <td>$(uptime)</td>
+            </tr>
+            $(if session-time-left)
+            <tr>
+              <td data-translate="timeLeft"></td>
+              <td>$(session-time-left)</td>
+            </tr>
+            $(endif)
+            <tr>
+              <td data-translate="bytesUpDown">:</td>
+              <td>$(bytes-in-nice) / $(bytes-out-nice)</td>
+            </tr>
+          </table>
+
+          <form
+            action="$(link-login)"
+            name="login"
+            onSubmit="return openLogin()"
+          >
+            <input type="submit" data-translate="loginAgain" value="" />
+          </form>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

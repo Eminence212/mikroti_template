@@ -1,0 +1,62 @@
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+    <title>
+      $(if lang == 'en')Internet hotspot - Error$(else)Portail captif Internet -
+      Erreur$(endif)
+    </title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script>
+      // Système de traduction simple pour MikroTik
+      var translations = {
+        fr: {
+          hotspotError: "Erreur hotspot : $(error)",
+          loginPage:
+            'Page de connexion : <a href="$(link-login)">$(link-login)</a>',
+        },
+        en: {
+          hotspotError: "Hotspot error: $(error)",
+          loginPage: 'Log in page: <a href="$(link-login)">$(link-login)</a>',
+        },
+      };
+
+      function getCookie(name) {
+        var value = "; " + document.cookie;
+        var parts = value.split("; " + name + "=");
+        if (parts.length == 2) return parts.pop().split(";").shift();
+        return null;
+      }
+
+      function translatePage() {
+        var lang = getCookie("lang") || "fr";
+        var t = translations[lang] || translations["fr"];
+
+        // Traduire les éléments
+        var elements = document.querySelectorAll("[data-translate]");
+        elements.forEach(function (el) {
+          var key = el.getAttribute("data-translate");
+          if (t[key]) {
+            el.innerHTML = t[key];
+          }
+        });
+      }
+
+      // Initialiser la traduction au chargement
+      document.addEventListener("DOMContentLoaded", translatePage);
+    </script>
+  </head>
+
+  <body>
+    <div class="ie-fixMinHeight">
+      <div class="main">
+        <div class="wrap">
+          <h1 data-translate="hotspotError"></h1>
+          <p class="info" data-translate="loginPage"></p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

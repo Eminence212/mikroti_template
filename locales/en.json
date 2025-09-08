@@ -1,0 +1,54 @@
+{
+  "common": {
+    "title": "Internet hotspot - Log in",
+    "titleStatus": "Internet hotspot - Status",
+    "titleLogout": "Internet hotspot - Log out",
+    "titleError": "Internet hotspot - Error",
+    "connect": "Connect",
+    "logout": "Log out",
+    "username": "Username",
+    "password": "Password",
+    "ipAddress": "IP address",
+    "macAddress": "MAC address",
+    "sessionTime": "Session time",
+    "timeLeft": "Time left",
+    "bytesUpDown": "Bytes up / down",
+    "connected": "Connected",
+    "status": "Status",
+    "refresh": "Refresh",
+    "poweredBy": "Powered by MikroTik RouterOS"
+  },
+  "login": {
+    "welcome": "Please log in to use the internet hotspot service",
+    "trialAvailable": "Free trial available, <a href=\"$(link-login-only)?dst=$(link-orig-esc)&username=T-$(mac-esc)\">click here</a>.",
+    "invalidCredentials": "Invalid username or password",
+    "usernamePlaceholder": "Username",
+    "passwordPlaceholder": "Password"
+  },
+  "status": {
+    "welcome": "Hi, $(username)!",
+    "welcomeTrial": "Hi, trial user!",
+    "advertisementRequired": "Advertisement required",
+    "statusRefresh": "Status refresh"
+  },
+  "logout": {
+    "loggedOut": "You have just logged out!",
+    "loginAgain": "Log in"
+  },
+  "error": {
+    "hotspotError": "Hotspot error: $(error)",
+    "loginPage": "Log in page: <a href=\"$(link-login)\">$(link-login)</a>",
+    "loginPageLoad": "Error loading login page",
+    "statusPageLoad": "Error loading status page",
+    "logoutPageLoad": "Error loading logout page",
+    "errorPageLoad": "Error loading error page",
+    "unknownError": "Unknown error"
+  },
+  "api": {
+    "captive": "Captive portal active",
+    "userPortalUrl": "User portal URL",
+    "secondsRemaining": "Seconds remaining",
+    "bytesRemaining": "Bytes remaining",
+    "canExtendSession": "Can extend session"
+  }
+}

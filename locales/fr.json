@@ -1,0 +1,54 @@
+{
+  "common": {
+    "title": "Portail captif Internet - Connexion",
+    "titleStatus": "Portail captif Internet - Statut",
+    "titleLogout": "Portail captif Internet - Déconnexion",
+    "titleError": "Portail captif Internet - Erreur",
+    "connect": "Se connecter",
+    "logout": "Se déconnecter",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "ipAddress": "Adresse IP",
+    "macAddress": "Adresse MAC",
+    "sessionTime": "Temps de session",
+    "timeLeft": "Temps restant",
+    "bytesUpDown": "Octets montant / descendant",
+    "connected": "Connecté",
+    "status": "Statut",
+    "refresh": "Actualisation",
+    "poweredBy": "Propulsé par MikroTik RouterOS"
+  },
+  "login": {
+    "welcome": "Veuillez vous connecter pour utiliser le service hotspot Internet",
+    "trialAvailable": "Essai gratuit disponible, <a href=\"$(link-login-only)?dst=$(link-orig-esc)&username=T-$(mac-esc)\">cliquez ici</a>.",
+    "invalidCredentials": "Nom d'utilisateur ou mot de passe invalide",
+    "usernamePlaceholder": "Nom d'utilisateur",
+    "passwordPlaceholder": "Mot de passe"
+  },
+  "status": {
+    "welcome": "Bonjour, $(username) !",
+    "welcomeTrial": "Bonjour, utilisateur d'essai !",
+    "advertisementRequired": "Publicité requise",
+    "statusRefresh": "Actualisation du statut"
+  },
+  "logout": {
+    "loggedOut": "Vous venez de vous déconnecter !",
+    "loginAgain": "Se connecter"
+  },
+  "error": {
+    "hotspotError": "Erreur hotspot : $(error)",
+    "loginPage": "Page de connexion : <a href=\"$(link-login)\">$(link-login)</a>",
+    "loginPageLoad": "Erreur lors du chargement de la page de connexion",
+    "statusPageLoad": "Erreur lors du chargement de la page de statut",
+    "logoutPageLoad": "Erreur lors du chargement de la page de déconnexion",
+    "errorPageLoad": "Erreur lors du chargement de la page d'erreur",
+    "unknownError": "Erreur inconnue"
+  },
+  "api": {
+    "captive": "Portail captif actif",
+    "userPortalUrl": "URL du portail utilisateur",
+    "secondsRemaining": "Secondes restantes",
+    "bytesRemaining": "Octets restants",
+    "canExtendSession": "Peut étendre la session"
+  }
+}
