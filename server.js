@@ -167,9 +167,14 @@ function replaceMikrotikVars(content, customVars = {}, lang = defaultLanguage) {
         );
 
         if (operator === "==") {
-          conditionResult = vars[varName] === value;
+          // Gérer les comparaisons avec des chaînes vides
+          const varValue = vars[varName];
+          const compareValue = value.replace(/['"]/g, ""); // Supprimer les guillemets
+          conditionResult = varValue === compareValue;
         } else if (operator === "!=") {
-          conditionResult = vars[varName] !== value;
+          const varValue = vars[varName];
+          const compareValue = value.replace(/['"]/g, "");
+          conditionResult = varValue !== compareValue;
         } else {
           conditionResult = !!vars[varName];
         }

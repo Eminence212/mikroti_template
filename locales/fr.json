@@ -15,7 +15,6 @@
     "bytesUpDown": "Octets montant / descendant",
     "connected": "Connecté",
     "status": "Statut",
-    "refresh": "Actualisation",
     "poweredBy": "Propulsé par MikroTik RouterOS"
   },
   "login": {
@@ -45,10 +44,9 @@
     "unknownError": "Erreur inconnue"
   },
   "api": {
-    "captive": "Portail captif actif",
+    "captive": "Portail captif",
     "userPortalUrl": "URL du portail utilisateur",
     "secondsRemaining": "Secondes restantes",
-    "bytesRemaining": "Octets restants",
-    "canExtendSession": "Peut étendre la session"
+    "bytesRemaining": "Octets restants"
   }
 }

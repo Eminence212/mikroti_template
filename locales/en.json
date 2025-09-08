@@ -15,7 +15,6 @@
     "bytesUpDown": "Bytes up / down",
     "connected": "Connected",
     "status": "Status",
-    "refresh": "Refresh",
     "poweredBy": "Powered by MikroTik RouterOS"
   },
   "login": {
@@ -45,10 +44,9 @@
     "unknownError": "Unknown error"
   },
   "api": {
-    "captive": "Captive portal active",
+    "captive": "Captive portal",
     "userPortalUrl": "User portal URL",
     "secondsRemaining": "Seconds remaining",
-    "bytesRemaining": "Bytes remaining",
-    "canExtendSession": "Can extend session"
+    "bytesRemaining": "Bytes remaining"
   }
 }
