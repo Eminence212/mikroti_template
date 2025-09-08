@@ -1,0 +1,10 @@
+{
+  "watch": ["server.js", "*.html", "css/*.css", "js/*.js"],
+  "ext": "js,html,css",
+  "ignore": ["node_modules/", "*.log"],
+  "delay": 1000,
+  "env": {
+    "NODE_ENV": "development"
+  },
+  "verbose": true
+}
